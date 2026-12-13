@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "vortex-client",
+  "version": "1.0.0",
+  "name": "Vortex Client",
+  "description": "Vortex in-game menu, HUD and profile controls",
+  "environment": "client",
+  "entrypoints": { "client": ["com.vortex.client.VortexClient"] },
+  "depends": { "fabricloader": ">=0.14.0", "minecraft": "~1.20.4", "fabric-api": "*" }
+}

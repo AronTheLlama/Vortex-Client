@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Vortex Client</title>
+<link rel="stylesheet" href="./css/tailwind.css" />
+<style>
+/* ═══ BASE & THEMES ═══ */
+:root { --accent: #3b82f6; --bg: #0b0d12; --surface: #12161f; --border: #252e3f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body { background: #0b0d12; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+#bgGradient{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at top left,#1e3a8a44,transparent 60%),radial-gradient(ellipse at bottom right,#3b82f633,transparent 60%),#0b0d12;transition:background 0.5s ease}
+#bgParticles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:#3b82f6;border-radius:50%;opacity:0.4;animation:float linear infinite}
+@keyframes float{0%{transform:translateY(100vh);opacity:0}10%{opacity:0.4}90%{opacity:0.4}100%{transform:translateY(-10vh);opacity:0}}
+
+/* ═══ UTILITIES ═══ */
+.hidden{display:none !important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,0.15);border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
+.spinner-lg{width:40px;height:40px;border-width:3px}
+
+/* ═══ CARDS & FORMS ═══ */
+.card { background: linear-gradient(145deg, #12161f, #0f131c); border: 1px solid #252e3f; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.25); transition: border-color 0.2s; }
+.card:hover { border-color: #3a475c; }
+select { color-scheme: dark; background-color: #0b0d12 !important; color: #ffffff !important; border: 1px solid #252e3f !important; border-radius: 8px; padding: 10px 36px 10px 12px; width: 100%; outline: none; font-family: inherit; font-size: 14px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; cursor: pointer; }
+select:focus { border-color: #3b82f6 !important; }
+select option { background-color: #0b0d12 !important; color: #ffffff !important; padding: 8px; }
+input[type="text"], input[type="number"], input[type="password"], textarea { background-color: #0b0d12; color: #ffffff; border: 1px solid #252e3f; border-radius: 8px; padding: 10px 12px; width: 100%; outline: none; font-family: inherit; font-size: 14px; transition: border-color 0.15s; }
+input:focus, textarea:focus { border-color: #3b82f6; }
+input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; }
+
+/* ═══ BUTTONS ═══ */
+.btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #ffffff; border: 1px solid #60a5fa; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit; font-size: 14px; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.5); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary { background: #181e2a; color: #cbd5e1; border: 1px solid #252e3f; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit; font-size: 14px; }
+.btn-secondary:hover:not(:disabled) { background: #252e3f; color: #ffffff; }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ═══ SPECIFIC ═══ */
+.device-code{ font-family:'JetBrains Mono',monospace; font-size:42px; font-weight:900; letter-spacing:8px; color:#60a5fa; text-shadow:0 0 40px #3b82f6; text-align:center; padding:16px 0; }
+.nav-item{transition:all .15s;border:none;background:transparent;cursor:pointer; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; font-size:14px; font-weight:600; color:#cbd5e1; text-align:left; width:100%;}
+.nav-item:hover{background:#181e2a;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(135deg,#1e3a8a,#2563eb);box-shadow:0 4px 15px #2563eb50;color:#fff}
+.avatar{width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#1e40af,#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+.settings-tab{padding:8px 16px;font-size:12px;font-weight:700;color:#94a3b8;border-radius:8px;transition:.15s;cursor:pointer;white-space:nowrap;border:none;background:transparent}
+.settings-tab:hover{color:#fff;background:#181e2a}
+.settings-tab.active{background:#2563eb;color:#fff}
+.theme-picker{position:absolute;right:0;top:44px;z-index:80;width:220px;padding:12px;border:1px solid #252e3f;border-radius:12px;background:#12161f;box-shadow:0 14px 40px #0009}
+.theme-swatch{width:30px;height:30px;border:2px solid transparent;border-radius:9px;cursor:pointer}
+.theme-swatch:hover{transform:scale(1.12);border-color:#fff}
+body[data-vortex-theme="violet"]{--accent:#8b5cf6;--accent-dark:#6d28d9;--accent-glow:#8b5cf650}
+body[data-vortex-theme="emerald"]{--accent:#10b981;--accent-dark:#047857;--accent-glow:#10b98150}
+body[data-vortex-theme="rose"]{--accent:#f43f5e;--accent-dark:#be123c;--accent-glow:#f43f5e50}
+body[data-vortex-theme="amber"]{--accent:#f59e0b;--accent-dark:#b45309;--accent-glow:#f59e0b50}
+body[data-vortex-theme="violet"] .nav-item.active,body[data-vortex-theme="emerald"] .nav-item.active,body[data-vortex-theme="rose"] .nav-item.active,body[data-vortex-theme="amber"] .nav-item.active{background:linear-gradient(135deg,var(--accent-dark),var(--accent))!important;box-shadow:0 4px 15px var(--accent-glow)!important}
+body[data-vortex-theme="violet"] .btn-primary,body[data-vortex-theme="emerald"] .btn-primary,body[data-vortex-theme="rose"] .btn-primary,body[data-vortex-theme="amber"] .btn-primary{background:linear-gradient(135deg,var(--accent-dark),var(--accent))!important;border-color:var(--accent)!important}
+body[data-vortex-theme="violet"] #launchBtn,body[data-vortex-theme="emerald"] #launchBtn,body[data-vortex-theme="rose"] #launchBtn,body[data-vortex-theme="amber"] #launchBtn{box-shadow:0 8px 30px var(--accent-glow)!important}
+.server-card{transition:.2s;cursor:pointer}
+.server-card:hover{transform:translateY(-2px);border-color:#3b82f6 !important}
+.mod-card{transition:.2s}
+.mod-card:hover{border-color:#3b82f6 !important}
+#debugConsole{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5}
+.toast{animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+kbd{background:#0b0d12;border:1px solid #252e3f;border-radius:4px;padding:2px 6px;font-family:monospace;font-size:11px;color:#94a3b8}
+</style>
+</head>
+<body>
+
+<div id="bgGradient"></div>
+<div id="bgParticles"></div>
+
+<script>
+window.addEventListener('error', function(e) {
+  console.error('Global error:', e.message, 'at', e.filename + ':' + e.lineno);
+  var log = document.getElementById('debugLog');
+  if (log) {
+    var div = document.createElement('div');
+    div.style.color = '#f87171';
+    div.textContent = '[GLOBAL ERROR] ' + e.message + ' at line ' + e.lineno;
+    log.appendChild(div);
+  }
+});
+</script>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" style="position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0d12">
+  <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900;box-shadow:0 0 40px #3b82f666">V</div>
+  <div class="spinner spinner-lg" style="margin-top:24px"></div>
+  <div style="color:#94a3b8;font-size:14px;margin-top:12px">Starting Vortex Client...</div>
+</div>
+
+<div id="app" class="hidden" style="height:100vh;display:flex">
+
+  <!-- SIDEBAR -->
+  <aside style="width:256px;background:rgba(15,19,28,0.95);border-right:1px solid #252e3f;display:flex;flex-direction:column;padding:12px;gap:4px;z-index:40">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:16px;border-bottom:1px solid #252e3f">
+      <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;box-shadow:0 4px 15px #3b82f650">V</div>
+      <div>
+        <div style="font-size:14px;font-weight:900;color:#fff;letter-spacing:0.5px">VORTEX</div>
+        <div style="font-size:10px;color:#64748b;font-family:monospace">v1.0.0</div>
+      </div>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:4px;flex:1;overflow-y:auto">
+      <button data-tab="home" class="nav-item active"><span style="font-size:18px">🏠</span> Home</button>
+      <button data-tab="mods" class="nav-item"><span style="font-size:18px">🧩</span> Mods <span style="margin-left:auto;background:#1e293b;color:#cbd5e1;font-size:10px;padding:2px 6px;border-radius:10px" id="modCount">0</span></button>
+      <button data-tab="servers" class="nav-item"><span style="font-size:18px">🌐</span> Servers</button>
+      <button data-tab="profiles" class="nav-item"><span style="font-size:18px">📦</span> Profiles</button>
+      <button data-tab="tools" class="nav-item"><span style="font-size:18px">🧰</span> Files & Logs</button>
+      <button data-tab="cosmetics" class="nav-item"><span style="font-size:18px">🧍</span> Skin & Capes</button>
+      <button data-tab="screenshots" class="nav-item"><span style="font-size:18px">📸</span> Screenshots</button>
+      <button data-tab="accounts" class="nav-item"><span style="font-size:18px">👤</span> Accounts</button>
+      <button data-tab="settings" class="nav-item"><span style="font-size:18px">⚙️</span> Settings</button>
+      <button data-tab="about" class="nav-item"><span style="font-size:18px">ℹ️</span> About</button>
+    </nav>
+    <div style="margin-top:auto;padding:12px;border-radius:12px;background:#181e2a;border:1px solid #252e3f;display:flex;align-items:center;gap:12px">
+      <div class="avatar" id="userAvatar">?</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="userName">Not logged in</div>
+        <div style="font-size:10px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="userStatus">Click Login</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <header style="height:56px;border-bottom:1px solid #252e3f;background:rgba(15,19,28,0.95);padding:0 24px;display:flex;align-items:center;justify-content:space-between">
+      <h1 style="font-size:16px;font-weight:700;color:#fff" id="pageTitle">Home</h1>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="position:relative"><button id="themeBtn" style="width:36px;height:36px;border-radius:8px;background:#181e2a;border:1px solid #252e3f;color:#cbd5e1;font-size:16px;cursor:pointer" title="Customize launcher colors" aria-expanded="false">🎨</button><div id="themePicker" class="theme-picker hidden"><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:10px">Launcher color</div><div style="display:flex;gap:9px;align-items:center"><button class="theme-swatch" data-theme="blue" aria-label="Blue theme" title="Blue" style="background:#3b82f6"></button><button class="theme-swatch" data-theme="violet" aria-label="Violet theme" title="Violet" style="background:#8b5cf6"></button><button class="theme-swatch" data-theme="emerald" aria-label="Emerald theme" title="Emerald" style="background:#10b981"></button><button class="theme-swatch" data-theme="rose" aria-label="Rose theme" title="Rose" style="background:#f43f5e"></button><button class="theme-swatch" data-theme="amber" aria-label="Amber theme" title="Amber" style="background:#f59e0b"></button></div><div style="font-size:10px;color:#64748b;margin-top:9px">Saved on this device</div></div></div>
+        <button id="devtoolsBtn" style="width:36px;height:36px;border-radius:8px;background:#181e2a;border:1px solid #252e3f;color:#cbd5e1;font-size:16px;cursor:pointer" title="DevTools (F12)">🐛</button>
+        <button id="debugToggle" style="width:36px;height:36px;border-radius:8px;background:#181e2a;border:1px solid #252e3f;color:#cbd5e1;font-size:16px;cursor:pointer" title="Debug Console">📊</button>
+      </div>
+    </header>
+
+    <div id="content" style="flex:1;overflow-y:auto">
+
+      <!-- HOME -->
+      <section data-page="home" style="padding:24px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card" style="position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;right:0;width:384px;height:384px;background:rgba(59,130,246,0.1);border-radius:50%;filter:blur(60px);margin-right:-80px;margin-top:-80px;pointer-events:none"></div>
+              <div style="position:relative">
+                <div style="display:flex;gap:8px;margin-bottom:12px">
+                  <span style="font-size:11px;font-family:monospace;background:rgba(59,130,246,0.1);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);padding:2px 8px;border-radius:4px">● Ready</span>
+                  <select id="activeProfileSelect" aria-label="Minecraft profile" style="width:auto;padding:2px 28px 2px 8px;font-size:11px;font-family:monospace"><option>Loading profiles…</option></select>
+                </div>
+                <h2 style="font-size:36px;font-weight:900;color:#fff;margin:0;letter-spacing:-0.5px">Ready to <span style="color:#60a5fa">Launch</span></h2>
+                <p style="font-size:14px;color:#94a3b8;margin-top:8px">Sign in with Microsoft to play using your Minecraft account.</p>
+
+                <!-- AUTH CARD -->
+                <div style="margin-top:24px;padding:16px;border-radius:12px;background:rgba(11,13,18,0.6);border:1px solid #252e3f">
+                  <div id="authIdle" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+                    <div>
+                      <div style="font-size:14px;font-weight:700;color:#fff">Not signed in</div>
+                      <div style="font-size:12px;color:#94a3b8">Link your Microsoft account to play</div>
+                    </div>
+                    <button id="loginBtn" class="btn-primary" style="white-space:nowrap">Login with Microsoft</button>
+                  </div>
+
+                  <div id="authWaiting" class="hidden">
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                      <div class="spinner"></div>
+                      <div style="font-size:14px;font-weight:700;color:#fff" id="authStatusText">Sign in with Microsoft...</div>
+                    </div>
+                    <div style="background:#181e2a;border:1px solid #252e3f;border-radius:12px;padding:20px;margin-bottom:12px">
+                      <div style="font-size:10px;text-transform:uppercase;color:#64748b;letter-spacing:1px;margin-bottom:8px;text-align:center">Enter this code in your browser</div>
+                      <div id="deviceCode" class="device-code">— — —</div>
+                      <div style="text-align:center;margin-top:12px">
+                        <div style="font-size:10px;text-transform:uppercase;color:#64748b;letter-spacing:1px;margin-bottom:4px">at</div>
+                        <a id="deviceUrl" href="#" target="_blank" style="font-size:14px;font-weight:700;color:#60a5fa;text-decoration:none">microsoft.com/link</a>
+                      </div>
+                    </div>
+                    <div id="loginLog" style="font-size:11px;font-family:monospace;color:#64748b;padding:8px 0;min-height:16px">Preparing...</div>
+                    <div style="display:flex;gap:8px;margin-top:8px">
+                      <button id="copyCodeBtn" class="btn-secondary" style="flex:1;font-size:12px">📋 Copy Code</button>
+                      <button id="cancelLoginBtn" class="btn-secondary" style="flex:1;font-size:12px">Cancel</button>
+                    </div>
+                  </div>
+
+                  <div id="authSuccess" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+                    <div style="display:flex;align-items:center;gap:12px">
+                      <div class="avatar" style="background:linear-gradient(135deg,#059669,#10b981)">✓</div>
+                      <div>
+                        <div style="font-size:14px;font-weight:700;color:#fff">Welcome, <span id="authName">Player</span>!</div>
+                        <div style="font-size:12px;color:#34d399">Ready to launch</div>
+                      </div>
+                    </div>
+                    <button id="logoutBtn" style="background:none;border:none;color:#94a3b8;font-size:12px;text-decoration:underline;cursor:pointer">Sign out</button>
+                  </div>
+
+                  <div id="authError" class="hidden">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                      <div style="width:32px;height:32px;border-radius:50%;background:rgba(239,68,68,0.2);display:flex;align-items:center;justify-content:center;color:#f87171;font-weight:900">!</div>
+                      <div style="flex:1">
+                        <div style="font-size:14px;font-weight:700;color:#f87171">Sign-in failed</div>
+                        <div style="font-size:12px;color:#94a3b8;word-break:break-word" id="authErrorMessage">Unknown error</div>
+                      </div>
+                    </div>
+                    <button id="retryLoginBtn" class="btn-primary" style="width:100%;font-size:14px">Retry Login</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LAUNCH BUTTON -->
+              <div style="margin-top:24px;position:relative">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-family:monospace;margin-bottom:8px">
+                  <span id="launchStatus" style="color:#cbd5e1">Ready</span>
+                  <span id="launchPct" style="color:#60a5fa">100%</span>
+                </div>
+                <div style="width:100%;background:#0b0d12;height:8px;border-radius:999px;overflow:hidden;margin-bottom:12px">
+                  <div id="launchBar" style="background:linear-gradient(90deg,#2563eb,#60a5fa);height:100%;width:100%;transition:width 0.3s"></div>
+                </div>
+                <button id="launchBtn" disabled style="width:100%;padding:16px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-weight:900;font-size:18px;border:1px solid #60a5fa;cursor:pointer;box-shadow:0 8px 30px rgba(37,99,235,0.4);opacity:0.4">⚡ LAUNCH VORTEX CLIENT</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <h3 style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px 0">Live Status</h3>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;color:#94a3b8">Auth Backend</span><span id="diagAuth" style="font-size:12px;font-weight:700;color:#fbbf24">Checking...</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:#94a3b8">Microsoft account</span><span id="diagAccount" style="font-size:12px;font-weight:700;color:#64748b">Not signed in</span></div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px 0">⚡ Quick Servers</h3>
+              <div id="quickServers"></div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px 0">Recent Minecraft releases</h3>
+              <div style="font-size:10px;color:#64748b;margin-bottom:8px">Create a clean vanilla profile. Minecraft 26.x requires Java 25.</div>
+              <div id="recentVersions" style="display:flex;flex-direction:column;gap:6px;color:#94a3b8;font-size:11px">Loading releases…</div>
+            </div>
+
+            <div class="card"><h3 style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px 0">Launcher</h3><div style="font-size:12px;font-weight:700;color:#fff">Vortex Client</div><div style="font-size:10px;color:#64748b;margin-top:4px">Choose a Minecraft profile above, then launch or join a saved server.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODS -->
+      <section data-page="mods" class="hidden" style="padding:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+          <h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Mods</h2>
+          <button id="installAllModsBtn" class="btn-primary" style="font-size:13px">Install / Update All</button>
+        </div>
+        <input type="text" id="modSearch" placeholder="🔍 Search installed mods..." style="width:100%;margin-bottom:16px" />
+        <div id="modsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"></div>
+      </section>
+
+      <!-- SERVERS -->
+      <section data-page="servers" class="hidden" style="padding:24px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Servers</h2><div style="display:flex;gap:8px"><input id="newServerName" type="text" placeholder="Display name (optional)" aria-label="Server display name" style="width:190px"/><input id="newServerAddress" type="text" placeholder="server.example:25565" aria-label="Server address" style="width:240px"/><button id="addServerBtn" class="btn-primary">Add server</button></div></div>
+        <div id="serversGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px"></div>
+      </section>
+
+      <section data-page="profiles" class="hidden" style="padding:24px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Game Profiles</h2><p style="font-size:12px;color:#94a3b8;margin:5px 0 0">Separate versions, settings, mods, files, and playtime.</p></div><div style="display:flex;gap:8px;align-items:center"><select id="profileSort" aria-label="Sort profiles" style="width:160px"><option value="name">Sort: Name</option><option value="version">Sort: Version</option><option value="playtime">Sort: Playtime</option></select><label class="btn-secondary" style="cursor:pointer;font-size:12px">Import JSON<input id="profileImportFile" type="file" accept="application/json,.json" style="display:none"></label></div></div>
+        <div class="card" style="margin-bottom:16px"><h3 style="font-size:14px;color:#fff;margin:0 0 12px">Create profile</h3><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px"><input id="profileNewName" type="text" maxlength="48" placeholder="Profile name"><input id="profileNewVersion" type="text" value="1.20.4" placeholder="Minecraft version"><input id="profileNewRam" type="number" min="1" max="64" value="4" placeholder="RAM (GB)"></div><div style="margin-top:8px"><label for="profileReleaseChoice" style="font-size:11px;color:#94a3b8">Or choose a recent official release</label><select id="profileReleaseChoice" style="display:block;width:100%;margin-top:4px"><option value="">Loading releases…</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><input id="profileNewJvm" type="text" placeholder="Extra JVM arguments (optional)"><input id="profileNewGameArgs" type="text" placeholder="Extra game arguments (arguments only)"></div><button id="profileCreateBtn" class="btn-primary" style="margin-top:12px">Create profile</button></div>
+        <div id="profileCards" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div>
+      </section>
+
+      <section data-page="tools" class="hidden" style="padding:24px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Files & Logs</h2><p style="font-size:12px;color:#94a3b8;margin:5px 0 0">Inspect this profile’s configuration, crash reports, and sanitized launcher log.</p></div><div style="display:flex;gap:8px"><button id="copyRedactedLogsBtn" class="btn-secondary">Copy redacted debug log</button><button id="refreshFilesBtn" class="btn-primary">Refresh</button></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:12px;min-height:450px"><div class="card" style="padding:12px"><div id="diagnosticFiles" style="display:flex;flex-direction:column;gap:6px"></div></div><div class="card" style="padding:12px"><div id="diagnosticPreview" style="font:12px/1.5 monospace;color:#cbd5e1;white-space:pre-wrap;overflow:auto;max-height:70vh">Select a text configuration or crash report to inspect it.</div></div></div>
+      </section>
+
+      <!-- SKIN AND CAPES -->
+      <section data-page="cosmetics" class="hidden" style="padding:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Minecraft Skin & Capes</h2></div>
+        <div id="cosmeticsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px"></div>
+      </section>
+
+      <!-- SCREENSHOTS -->
+      <section data-page="screenshots" class="hidden" style="padding:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Screenshots</h2><button id="openScreenshotsFolderBtn" class="btn-secondary" style="font-size:12px">Open Folder</button></div>
+        <div id="screenshotsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"><p style="color:#64748b;font-size:14px;grid-column:span 4">Loading...</p></div>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section data-page="accounts" class="hidden" style="padding:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:20px;font-weight:700;color:#fff;margin:0">Accounts</h2><button id="addAccountBtn" class="btn-primary" style="font-size:12px">+ Add Account</button></div>
+        <div id="accountsFull" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section data-page="settings" class="hidden" style="padding:24px">
+        <div style="display:flex;gap:4px;margin-bottom:24px;border-bottom:1px solid #252e3f;padding-bottom:8px;overflow-x:auto">
+          <button data-stab="general" class="settings-tab active">General</button>
+          <button data-stab="java" class="settings-tab">Java & Memory</button>
+          <button data-stab="game" class="settings-tab">Game</button>
+          <button data-stab="integrations" class="settings-tab">Integrations</button>
+          <button data-stab="submods" class="settings-tab">Submods</button>
+        </div>
+
+        <div data-spane="general" class="settings-pane">
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 8px 0">Launcher data</h3>
+            <p style="font-size:12px;color:#94a3b8;margin:0 0 16px 0">Accounts, profiles, mods, screenshots, and game files are stored in your Vortex Client data directory.</p>
+            <button id="openDataFolderBtn" class="btn-secondary">Open data folder</button>
+          </div>
+        </div>
+
+        <div data-spane="java" class="settings-pane hidden">
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 16px 0">Java & Memory</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Java Path</label><input id="settingJavaPath" placeholder="/usr/lib/jvm/java-21-openjdk/bin/java" style="font-family:monospace;font-size:12px" /></div>
+              <div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">JVM Args</label><input id="settingJvmArgs" value="-XX:+UseG1GC" style="font-family:monospace;font-size:12px" /></div>
+              <div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Min RAM (GB)</label><input type="number" id="settingMinRam" value="2" /></div>
+              <div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Max RAM (GB)</label><input type="number" id="settingMaxRam" value="4" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-spane="game" class="settings-pane hidden"><div class="card"><h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 16px 0">Game & performance</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Resolution</label><input id="settingResolution" value="1280x720" /></div><div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">GPU selection (Linux Mesa/PRIME)</label><select id="settingGpuMode"><option value="default">System default</option><option value="discrete">Prefer discrete GPU (DRI_PRIME)</option><option value="integrated">Prefer integrated GPU (DRI_PRIME=0)</option></select></div><div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Process priority</label><select id="settingProcessPriority"><option value="normal">Normal (recommended)</option><option value="background">Lower priority</option></select><div style="font-size:10px;color:#64748b;margin-top:4px">Higher priority often requires administrator rights, so Vortex never requests it.</div></div></div></div></div>
+        <div data-spane="integrations" class="settings-pane hidden"><div class="card"><h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 16px 0">Integrations</h3><label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1"><input id="settingDiscordRpc" type="checkbox"/> Show Minecraft and launcher activity in Discord</label></div></div>
+        <div data-spane="submods" class="settings-pane hidden"><div class="card"><h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 16px 0">Submods</h3><div id="submodsList"><p style="font-size:12px;color:#64748b">Loading...</p></div></div></div>
+
+        <button id="saveSettingsBtn" class="btn-primary" style="width:100%;margin-top:16px">Save Settings</button>
+      </section>
+
+      <!-- ABOUT -->
+      <section data-page="about" class="hidden" style="padding:24px">
+        <div class="card" style="max-width:600px">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+            <div style="width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;font-weight:900;box-shadow:0 0 40px #3b82f680">V</div>
+            <div><h2 style="font-size:24px;font-weight:900;color:#fff;margin:0">Vortex Client</h2><p style="font-size:14px;color:#94a3b8;margin:4px 0 0 0">v1.0.0 · Tauri + Fabric</p></div>
+          </div>
+          <p style="font-size:14px;color:#94a3b8">Fast, open-source Minecraft launcher for Arch Linux.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="height:32px;border-top:1px solid #252e3f;background:#0f131c;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#64748b;font-family:monospace">
+      <span id="backendStatus">Backend: checking...</span>
+      <span id="fpsCounter">UI FPS: --</span>
+    </footer>
+  </main>
+</div>
+
+<!-- DEBUG CONSOLE -->
+<div id="debugConsole" class="hidden" style="position:fixed;bottom:32px;left:0;right:0;height:256px;background:rgba(0,0,0,0.95);border-top:2px solid #3b82f6;z-index:50;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #252e3f">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:12px;font-weight:700;color:#60a5fa">Debug Console</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button id="clearDebugBtn" style="font-size:10px;color:#94a3b8;background:none;border:none;cursor:pointer">Clear</button>
+      <button id="closeDebugBtn" style="font-size:10px;color:#94a3b8;background:none;border:none;cursor:pointer">Close</button>
+    </div>
+  </div>
+  <div id="debugLog" style="flex:1;overflow-y:auto;padding:12px;color:#6ee7b7"></div>
+</div>
+
+<div id="toastContainer" style="position:fixed;top:64px;right:16px;z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none"></div>
+
+<script src="preload-tauri.js?v=5"></script>
+<script>
+(function(){
+'use strict';
+
+const S = {
+  currentTab: 'home',
+  activeAccount: null, accounts: [],
+  activeProfile: null,
+  mods: [], modFilter: 'ALL', modSearch: '',
+  servers: [
+    { name: 'Hypixel', ip: 'mc.hypixel.net', tag: 'Bedwars • SkyBlock' },
+    { name: 'Minemen Club', ip: 'minemen.club', tag: 'Ranked PvP' },
+    { name: 'PvPLand', ip: 'play.pvp.land', tag: 'Practice • FFA' }
+  ],
+  stats: { launches: 0 }
+};
+
+const PAGE_TITLES = { home:'Home', mods:'Mods', servers:'Servers', profiles:'Profiles', tools:'Files & Logs', cosmetics:'Skin & Capes', screenshots:'Screenshots', accounts:'Accounts', settings:'Settings', about:'About' };
+
+function $(id){ return document.getElementById(id); }
+function show(el, visible){ if(el) el.classList.toggle('hidden', !visible); }
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]); }); }
+
+function getErrorMessage(err) {
+  if (err === null || err === undefined) return 'Unknown error';
+  if (typeof err === 'string') return err;
+  if (typeof err === 'object') {
+    if (err.message) return String(err.message);
+    if (err.error) return String(err.error);
+    try { return JSON.stringify(err); } catch (e) { return String(err); }
+  }
+  return String(err);
+}
+
+function log(msg, type){
+  const debugLog = $('debugLog');
+  if(!debugLog) return;
+  const div = document.createElement('div');
+  div.style.color = type === 'error' ? '#f87171' : type === 'success' ? '#34d399' : type === 'warn' ? '#fbbf24' : '#6ee7b7';
+  div.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  debugLog.appendChild(div);
+  debugLog.scrollTop = debugLog.scrollHeight;
+  console.log('[Vortex] ' + msg);
+}
+
+function toast(msg, type){
+  const container = $('toastContainer');
+  if(!container) return;
+  const t = document.createElement('div');
+  const bg = type === 'error' ? 'rgba(239,68,68,0.2)' : type === 'success' ? 'rgba(16,185,129,0.2)' : 'rgba(59,130,246,0.2)';
+  const border = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#3b82f6';
+  t.style.cssText = 'background:' + bg + ';border:1px solid ' + border + ';color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.3);pointer-events:auto;animation:slideIn .3s ease';
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(function(){ t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 300); }, 3000);
+}
+
+function switchTab(tab){
+  S.currentTab = tab;
+  document.querySelectorAll('[data-page]').forEach(function(p){ p.classList.toggle('hidden', p.dataset.page !== tab); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.toggle('active', n.dataset.tab === tab); });
+  if($('pageTitle')) $('pageTitle').textContent = PAGE_TITLES[tab] || tab;
+  if(tab === 'mods') renderMods();
+  if(tab === 'servers') renderServers();
+  if(tab === 'profiles') renderProfileManager();
+  if(tab === 'tools') renderDiagnosticFiles();
+  if(tab === 'cosmetics') renderCosmetics();
+  if(tab === 'screenshots') renderScreenshots();
+  if(tab === 'accounts') renderAccounts();
+  if(tab === 'settings') loadSettings();
+}
+
+function switchSettingsTab(stab){
+  document.querySelectorAll('[data-spane]').forEach(function(p){ p.classList.toggle('hidden', p.dataset.spane !== stab); });
+  document.querySelectorAll('.settings-tab').forEach(function(t){ t.classList.toggle('active', t.dataset.stab === stab); });
+  if(stab === 'submods') loadSubmods();
+}
+
+// ═════════════════════════════════════════════════════
+// MICROSOFT AUTH FLOW (UPDATED & BULLETPROOF)
+// ═════════════════════════════════════════════════════
+function showAuthState(state){
+  show($('authIdle'), state === 'idle');
+  show($('authWaiting'), state === 'waiting');
+  show($('authSuccess'), state === 'success');
+  show($('authError'), state === 'error');
+}
+
+function setLog(msg){
+  if($('loginLog')) $('loginLog').textContent = msg;
+}
+
+function showAuthError(msg){
+  log('Auth error: ' + msg, 'error');
+  if($('authErrorMessage')) $('authErrorMessage').textContent = msg;
+  showAuthState('error');
+}
+
+async function startLogin(){
+  try {
+    log('=== Login button clicked ===');
+    showAuthState('waiting');
+    if($('deviceCode')) $('deviceCode').textContent = '— — —';
+    if($('deviceUrl')) $('deviceUrl').textContent = 'Contacting Microsoft...';
+    setLog('Requesting device code...');
+
+    if(!window.vortex){ throw new Error('window.vortex not loaded — preload failed'); }
+    if(!window.vortex.auth){ throw new Error('auth module missing from preload'); }
+    if(typeof window.vortex.auth.start !== 'function'){
+      throw new Error('auth.start is not a function — the sidecar/preload is outdated. Rebuild.');
+    }
+
+    log('Calling window.vortex.auth.start()...');
+    const dc = await window.vortex.auth.start();
+    log('auth.start returned: ' + JSON.stringify(dc), 'success');
+
+    if(!dc || !dc.userCode){
+      throw new Error('Backend returned invalid response: ' + JSON.stringify(dc));
+    }
+
+    if($('deviceCode')) $('deviceCode').textContent = dc.userCode;
+    if($('deviceUrl')){ $('deviceUrl').textContent = dc.verificationUri; $('deviceUrl').href = dc.verificationUri; }
+    if($('authStatusText')) $('authStatusText').textContent = 'Waiting for browser sign-in...';
+    setLog('Code ready! Sign in at ' + dc.verificationUri);
+    log('Code displayed: ' + dc.userCode, 'success');
+    toast('Code: ' + dc.userCode, 'success');
+
+    let pollCount = 0;
+    const pollTimer = setInterval(async function(){
+      pollCount++;
+      if(pollCount > 150){ // 5 min timeout
+        clearInterval(pollTimer);
+        showAuthError('Login timed out after 5 minutes');
+        return;
+      }
+      try {
+        const res = await window.vortex.auth.poll();
+        if(res && res.status === 'success'){
+          clearInterval(pollTimer);
+          handleLoginSuccess(res.profile);
+        } else if(res && res.status === 'error'){
+          clearInterval(pollTimer);
+          showAuthError(res.error || 'Unknown error');
+        } else {
+          setLog('Waiting for sign-in... (poll #' + pollCount + ')');
+        }
+      } catch(e){
+        log('Poll error: ' + getErrorMessage(e), 'warn');
+      }
+    }, 2000);
+
+    if($('cancelLoginBtn')){
+      $('cancelLoginBtn').onclick = function(){
+        clearInterval(pollTimer);
+        window.vortex.auth.cancel().catch(function(e){ log('Could not cancel sign-in: ' + getErrorMessage(e), 'warn'); });
+        showAuthState('idle');
+        log('Login cancelled');
+      };
+    }
+  } catch(err){
+    const msg = getErrorMessage(err);
+    log('Login failed: ' + msg, 'error');
+    showAuthError(msg);
+  }
+}
+
+function handleLoginSuccess(profile){
+  applySignedInProfile(profile);
+  toast('Welcome, ' + profile.name + '!', 'success');
+  log('Login successful: ' + profile.name, 'success');
+  refreshAccounts();
+}
+
+function applySignedInProfile(profile){
+  if(!profile) return;
+  if($('authName')) $('authName').textContent = profile.name;
+  if($('userName')) $('userName').textContent = profile.name;
+  if($('userAvatar')) $('userAvatar').innerHTML = '<img src="vortex-logo.png" alt="Vortex logo" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
+  if($('userStatus')) $('userStatus').textContent = 'Logged in';
+  if($('diagAccount')) { $('diagAccount').textContent = 'Signed in'; $('diagAccount').style.color = '#34d399'; }
+  if($('launchBtn')){ $('launchBtn').disabled = false; $('launchBtn').style.opacity = '1'; }
+  S.activeAccount = profile;
+  showAuthState('success');
+}
+
+async function refreshAccounts(){
+  if(!window.vortex || !window.vortex.auth) return;
+  try {
+    let state = await window.vortex.auth.state();
+    if(!state || !state.success){
+      const silent = await window.vortex.auth.trySilent();
+      if(silent && silent.success) state = silent;
+    }
+    S.accounts = (state && state.accounts) || [];
+    if(state && state.success && state.profile){
+      applySignedInProfile(state.profile);
+    }
+    renderAccounts();
+  } catch(e){ log('refreshAccounts: ' + getErrorMessage(e), 'warn'); }
+}
+
+// ═════════════════════════════════════════════════════
+// MODS
+// ═════════════════════════════════════════════════════
+async function renderMods(){
+  const grid = $('modsGrid');
+  if(!grid) return;
+  if(!window.vortex || !window.vortex.mods){ grid.innerHTML = '<p style="color:#64748b;font-size:14px">Backend unavailable.</p>'; return; }
+  try {
+    if(S.mods.length === 0) S.mods = (await window.vortex.mods.list()) || [];
+    const filtered = S.mods.filter(function(m){
+      if(S.modSearch && !m.name.toLowerCase().includes(S.modSearch.toLowerCase())) return false;
+      return true;
+    });
+    if($('modCount')) $('modCount').textContent = S.mods.length;
+
+    grid.innerHTML = '';
+    if(filtered.length === 0){ grid.innerHTML = '<p style="color:#64748b;font-size:14px;grid-column:span 3">No mods match.</p>'; return; }
+    filtered.forEach(function(m){
+      const card = document.createElement('div');
+      card.className = 'card mod-card';
+      card.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between;' + (m.enabled ? 'border-color:rgba(59,130,246,0.5)' : 'opacity:0.7');
+      const unavailable = m.supported === false;
+      const actionText = unavailable ? 'Unavailable for this Minecraft version' : m.installed ? (m.enabled ? '✓ Enabled · next launch' : 'Disabled · next launch') : 'Not installed · use Install / Update All';
+      card.innerHTML = '<div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="font-size:14px;font-weight:700;color:#fff">' + m.name + '</div><span style="font-size:9px;background:#1e293b;color:#cbd5e1;padding:2px 8px;border-radius:999px;text-transform:uppercase">' + m.category + '</span></div><p style="font-size:12px;color:#94a3b8;margin:0">' + m.desc + '</p>' + (unavailable ? '<p style="font-size:10px;color:#fbbf24;margin:8px 0 0">This mod pack targets Minecraft 1.20.4.</p>' : '') + '</div>' +
+        '<button data-mod-toggle="' + m.slug + '" data-enabled="' + (!m.enabled) + '" ' + (!m.installed || unavailable || m.required ? 'disabled' : '') + ' style="margin-top:16px;width:100%;padding:6px;border-radius:8px;font-size:12px;font-weight:700;cursor:' + (!m.installed || unavailable || m.required ? 'not-allowed;opacity:0.65;' : 'pointer;') + (m.enabled ? 'background:#2563eb;border:1px solid #60a5fa;color:#fff' : 'background:#0b0d12;border:1px solid #252e3f;color:#94a3b8') + '">' + actionText + '</button>';
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll('[data-mod-toggle]').forEach(function(btn){
+      btn.onclick = async function(){
+        const slug = btn.dataset.modToggle;
+        const enabled = btn.dataset.enabled === 'true';
+        try {
+          const result = await window.vortex.mods.toggle(slug, enabled);
+          if(!result || !result.success) throw new Error(result && result.error || 'Could not update this mod');
+          S.mods = await window.vortex.mods.list();
+          renderMods();
+          toast(slug + ': ' + (enabled ? 'enabled' : 'disabled') + ' for the next launch', 'success');
+        } catch(err){ toast('Failed: ' + getErrorMessage(err), 'error'); }
+      };
+    });
+  } catch(err){ grid.innerHTML = '<p style="color:#f87171;font-size:14px;grid-column:span 3">Error: ' + getErrorMessage(err) + '</p>'; }
+}
+
+// ═════════════════════════════════════════════════════
+// SERVERS, COSMETICS, SCREENSHOTS, ACCOUNTS
+// ═════════════════════════════════════════════════════
+function renderServers(){
+  const el = $('serversGrid');
+  if(!el) return;
+  el.innerHTML = '';
+  S.servers.forEach(function(s){
+    const div = document.createElement('div');
+    div.className = 'server-card card';
+    div.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><div><div style="font-size:16px;font-weight:700;color:#fff">' + escapeHtml(s.name) + '</div><div style="font-size:12px;color:#64748b;font-family:monospace">' + escapeHtml(s.ip) + '</div></div><div style="text-align:right"><div style="font-size:10px;color:#64748b">Saved server</div></div></div>' +
+      '<div style="font-size:12px;color:#60a5fa;margin-bottom:12px">' + escapeHtml(s.tag || 'Minecraft server') + '</div>' +
+      '<button class="btn-primary" style="width:100%;font-size:12px" data-connect="' + escapeHtml(s.name) + '">Connect</button>';
+    if(s.custom) div.innerHTML += '<button class="btn-secondary" style="width:100%;font-size:12px;margin-top:8px" data-remove-server="' + s.ip + '">Remove</button>';
+    el.appendChild(div);
+  });
+  el.querySelectorAll('[data-connect]').forEach(function(b, index){
+    b.onclick = function(){ switchTab('home'); launchGame(S.servers[index].ip); };
+  });
+  el.querySelectorAll('[data-remove-server]').forEach(function(button){
+    button.onclick = function(){
+      S.servers = S.servers.filter(function(server){ return server.ip !== button.dataset.removeServer; });
+      try { localStorage.setItem('vortex.servers', JSON.stringify(S.servers)); } catch(e) {}
+      renderServers(); renderQuickServers();
+    };
+  });
+}
+
+function addServer(){
+  const input = $('newServerAddress');
+  const address = normalizeServerAddress(input ? input.value : '');
+  if(!address){ toast('Enter a hostname, hostname:port, or [IPv6]:port', 'error'); return; }
+  if(S.servers.some(function(server){ return server.ip.toLowerCase() === address.toLowerCase(); })){ toast('That server is already saved'); return; }
+  const nameInput = $('newServerName');
+  const displayName = nameInput ? nameInput.value.trim().slice(0, 40) : '';
+  S.servers.push({ name: displayName || address, ip: address, tag: 'Custom server', custom: true });
+  try { localStorage.setItem('vortex.servers', JSON.stringify(S.servers)); } catch(e) {}
+  if(input) input.value = '';
+  if(nameInput) nameInput.value = '';
+  renderServers(); renderQuickServers();
+}
+
+function normalizeServerAddress(value){
+  const address = String(value || '').trim().replace(/^(?:minecraft|https?):\/\//i, '');
+  if(!address || /[\s/?#]/.test(address)) return '';
+  const ipv6 = /^\[([0-9a-f:]+)\](?::(\d{1,5}))?$/i.exec(address);
+  const hostMatch = /^([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::(\d{1,5}))?$/i.exec(address);
+  const host = ipv6 ? ipv6[1] : hostMatch && hostMatch[1];
+  const port = ipv6 ? ipv6[2] : hostMatch && hostMatch[2];
+  if(!host || host.length > 253 || (port && (+port < 1 || +port > 65535))) return '';
+  if(!ipv6 && host.split('.').some(function(label){ return !label || label.length > 63 || label[0] === '-' || label[label.length - 1] === '-'; })) return '';
+  return (ipv6 ? '[' + host + ']' : host) + (port ? ':' + port : '');
+}
+
+function restoreServers(){
+  try {
+    const saved = JSON.parse(localStorage.getItem('vortex.servers') || 'null');
+    if(Array.isArray(saved)){
+      const valid = saved.map(function(server){ return server && Object.assign({}, server, { ip: normalizeServerAddress(server.ip) }); }).filter(function(server){ return server && server.ip; }).map(function(server){
+        const ip = server.ip;
+        const known = S.servers.find(function(item){ return item.ip === ip; });
+        return { name: server.name || (known ? known.name : ip.split(':')[0]), ip, tag: server.tag || (known ? known.tag : 'Custom server'), custom: !known };
+      });
+      if(valid.length) S.servers = valid;
+    }
+  } catch(e) {}
+}
+
+function renderCosmetics(){
+  const el = $('cosmeticsGrid');
+  if(!el) return;
+  el.innerHTML = '';
+  const profile = S.activeAccount;
+  if(!profile){ el.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:#94a3b8">Sign in to view the skin and capes on your Microsoft account.</div>'; return; }
+  const entries = [
+    ...(profile.skins || []).map(function(item){ return Object.assign({ type: 'Skin' }, item); }),
+    ...(profile.capes || []).map(function(item){ return Object.assign({ type: 'Cape' }, item); }),
+  ];
+  if(!entries.length){ el.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:#94a3b8">No skin or cape data was returned for this Minecraft profile.</div>'; return; }
+  entries.forEach(function(c){
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.textAlign = 'center';
+    const title = document.createElement('div');
+    title.style.cssText = 'font-size:14px;font-weight:700;color:#fff;margin-bottom:12px';
+    title.textContent = (c.type === 'Skin' ? (c.variant || 'Classic') + ' skin' : 'Minecraft cape') + (c.state === 'ACTIVE' ? ' · Active' : '');
+    div.appendChild(title);
+    const imageCandidate = String(c.url || '').replace(/^http:/i, 'https:');
+    const imageUrl = /^https:\/\/textures\.minecraft\.net\/texture\/[a-f0-9]+$/i.test(imageCandidate) ? imageCandidate : null;
+    if(imageUrl){
+      const image = document.createElement('img');
+      image.src = imageUrl; image.alt = title.textContent; image.loading = 'lazy';
+      image.style.cssText = 'max-width:100%;max-height:220px;object-fit:contain;image-rendering:pixelated';
+      div.appendChild(image);
+    } else {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'height:160px;display:grid;place-items:center;color:#64748b';
+      empty.textContent = c.type === 'Skin' ? 'Skin texture unavailable' : 'Cape texture unavailable';
+      div.appendChild(empty);
+    }
+    el.appendChild(div);
+  });
+}
+
+async function renderScreenshots(){
+  const el = $('screenshotsGrid');
+  if(!el) return;
+  el.innerHTML = '<p style="color:#64748b;font-size:14px;grid-column:span 4">Loading...</p>';
+  try {
+    if(!window.vortex || !window.vortex.system || !window.vortex.system.listScreenshots){ el.innerHTML = '<p style="color:#64748b;font-size:14px;grid-column:span 4">Backend unavailable.</p>'; return; }
+    const shots = await window.vortex.system.listScreenshots();
+    el.innerHTML = '';
+    if(!shots || shots.length === 0){ el.innerHTML = '<p style="color:#64748b;font-size:14px;grid-column:span 4">No screenshots yet.</p>'; return; }
+    shots.slice(0, 20).forEach(function(s){
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.style.padding = '8px';
+      const name = document.createElement('div');
+      name.style.cssText = 'font-size:12px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+      name.textContent = s.name;
+      const date = document.createElement('div');
+      date.style.cssText = 'font-size:10px;color:#64748b;margin-top:6px';
+      date.textContent = s.modifiedAt ? new Date(s.modifiedAt).toLocaleString() : '';
+      const open = document.createElement('button');
+      open.className = 'btn-secondary'; open.textContent = 'Open'; open.style.cssText = 'margin-top:10px;padding:5px 10px;font-size:11px';
+      open.onclick = function(){ window.vortex.system.openScreenshot(s.name); };
+      div.append(name, date, open);
+      el.appendChild(div);
+    });
+  } catch(err){ el.innerHTML = '<p style="color:#f87171;font-size:14px;grid-column:span 4">Error: ' + getErrorMessage(err) + '</p>'; }
+}
+
+function renderAccounts(){
+  const el = $('accountsFull');
+  if(!el) return;
+  el.innerHTML = '';
+  if(S.accounts.length === 0){ el.innerHTML = '<div class="card" style="text-align:center"><p style="color:#64748b;font-size:14px;margin:0">No accounts yet.</p></div>'; return; }
+  S.accounts.forEach(function(a){
+    const isActive = S.activeAccount && S.activeAccount.uuid === a.uuid;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.cssText = 'display:flex;align-items:center;justify-content:space-between;' + (isActive ? 'border-color:rgba(59,130,246,0.5)' : '');
+    div.innerHTML = '<div style="display:flex;align-items:center;gap:12px"><div class="avatar">' + a.name.charAt(0).toUpperCase() + '</div><div><div style="font-size:14px;font-weight:700;color:#fff">' + a.name + '</div><div style="font-size:10px;color:#64748b;font-family:monospace">' + a.uuid + '</div></div></div>' +
+      '<div>' + (isActive ? '<span style="font-size:12px;color:#34d399;font-weight:700">● Active</span>' : '<button class="btn-secondary" style="font-size:12px" data-switch="' + a.uuid + '">Switch</button>') + '</div>';
+    el.appendChild(div);
+  });
+  el.querySelectorAll('[data-switch]').forEach(function(b){
+    b.onclick = async function(){
+      try {
+        const res = await window.vortex.auth.switchAccount(b.dataset.switch);
+        if(res.success){ toast('Switched to ' + res.profile.name, 'success'); await refreshAccounts(); }
+      } catch(err){ toast(getErrorMessage(err), 'error'); }
+    };
+  });
+}
+
+function renderQuickServers(){
+  const el = $('quickServers');
+  if(!el) return;
+  el.innerHTML = '';
+  S.servers.slice(0, 3).forEach(function(s){
+    const b = document.createElement('button');
+    b.className = 'server-card';
+    b.style.cssText = 'width:100%;text-align:left;padding:8px;border-radius:8px;background:rgba(11,13,18,0.6);border:1px solid #252e3f;margin-bottom:6px;cursor:pointer';
+    b.innerHTML = '<div style="font-size:12px;font-weight:700;color:#fff">' + escapeHtml(s.name) + '</div><div style="font-size:10px;color:#64748b;font-family:monospace">' + escapeHtml(s.ip) + '</div>';
+    b.onclick = function(){ launchGame(s.ip); };
+    el.appendChild(b);
+  });
+}
+
+// ═════════════════════════════════════════════════════
+// SETTINGS
+// ═════════════════════════════════════════════════════
+async function loadProfiles(){
+  const select = $('activeProfileSelect');
+  if(!select || !window.vortex?.profiles) return;
+  try {
+    const data = await window.vortex.profiles.list();
+    const profiles = data && data.profiles ? data.profiles : {};
+    select.innerHTML = '';
+    Object.keys(profiles).forEach(function(id){
+      const profile = profiles[id];
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = profile.name + ' · ' + profile.version;
+      option.selected = id === data.activeId;
+      select.appendChild(option);
+    });
+    S.activeProfile = profiles[data.activeId] || null;
+  } catch(e){ log('loadProfiles: ' + getErrorMessage(e), 'warn'); }
+}
+
+async function loadRecentVersions(){
+  try {
+    const versions = await window.vortex.versions.recent();
+    const rows = Array.isArray(versions) ? versions.slice(0, 4) : [];
+    const select = $('profileReleaseChoice');
+    if(select){
+      select.innerHTML = '<option value="">Choose a recent official release…</option>';
+      rows.forEach(function(version){ const option = document.createElement('option'); option.value = version.id; option.textContent = 'Minecraft ' + version.id + ' · official release'; select.appendChild(option); });
+    }
+    const list = $('recentVersions');
+    if(!list) return;
+    list.innerHTML = '';
+    rows.forEach(function(version){
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+      const label = document.createElement('span'); label.textContent = 'Minecraft ' + version.id;
+      const button = document.createElement('button'); button.className = 'btn-secondary'; button.style.cssText = 'font-size:10px;padding:4px 8px'; button.textContent = 'Add profile';
+      button.onclick = async function(){
+        button.disabled = true;
+        try {
+          const profiles = await window.vortex.profiles.list();
+          const match = Object.entries(profiles.profiles || {}).find(function(entry){ return String(entry[1].version) === String(version.id); });
+          let id = match && match[0];
+          if(!id){ const created = await window.vortex.profiles.create({name:'Minecraft ' + version.id, version:version.id, ramGb:4}); id = created.id; }
+          await window.vortex.profiles.setActive(id); await loadProfiles();
+          toast('Selected Minecraft ' + version.id, 'success');
+        } catch(error){ toast(getErrorMessage(error), 'error'); }
+        finally { button.disabled = false; }
+      };
+      row.appendChild(label); row.appendChild(button); list.appendChild(row);
+    });
+  } catch(error){ const list = $('recentVersions'); if(list) list.textContent = 'Could not load release list.'; log('release list: ' + getErrorMessage(error), 'warn'); }
+}
+
+function formatPlaytime(ms){
+  const hours = Math.floor((Number(ms) || 0) / 3600000);
+  const minutes = Math.floor(((Number(ms) || 0) % 3600000) / 60000);
+  return hours ? hours + 'h ' + minutes + 'm' : minutes + 'm';
+}
+
+async function renderProfileManager(){
+  const el = $('profileCards');
+  if(!el || !window.vortex?.profiles) return;
+  el.innerHTML = '<div style="color:#94a3b8">Loading profiles…</div>';
+  try {
+    const result = await window.vortex.profiles.list();
+    const entries = Object.entries(result.profiles || {});
+    const mode = $('profileSort')?.value || 'name';
+    entries.sort(function(a,b){
+      if(mode === 'playtime') return (Number(b[1].playtimeMs)||0) - (Number(a[1].playtimeMs)||0);
+      if(mode === 'version') return String(a[1].version).localeCompare(String(b[1].version), undefined, {numeric:true});
+      return String(a[1].name).localeCompare(String(b[1].name), undefined, {sensitivity:'base'});
+    });
+    el.innerHTML = '';
+    entries.forEach(function(pair){
+      const id = pair[0], profile = pair[1], active = result.activeId === id;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px"><div><div style="font-size:16px;font-weight:700;color:#fff">' + escapeHtml(profile.name) + (active ? ' <span style="font-size:10px;color:#34d399">ACTIVE</span>' : '') + '</div><div style="font:11px monospace;color:#94a3b8;margin-top:4px">Minecraft ' + escapeHtml(profile.version) + ' · ' + (Number(profile.ramGb)||4) + ' GB RAM</div></div><div style="text-align:right;font-size:11px;color:#94a3b8">' + formatPlaytime(profile.playtimeMs) + '<br>' + (Number(profile.launchCount)||0) + ' launches</div></div><div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><button class="btn-primary" data-profile-activate="' + escapeHtml(id) + '" ' + (active ? 'disabled' : '') + '>' + (active ? 'Selected' : 'Use profile') + '</button><button class="btn-secondary" data-profile-edit="' + escapeHtml(id) + '">Edit</button><button class="btn-secondary" data-profile-export="' + escapeHtml(id) + '">Export</button>' + (entries.length > 1 ? '<button class="btn-secondary" data-profile-delete="' + escapeHtml(id) + '">Delete</button>' : '') + '</div>';
+      el.appendChild(card);
+    });
+    el.querySelectorAll('[data-profile-activate]').forEach(function(button){ button.onclick = async function(){ try { await window.vortex.profiles.setActive(button.dataset.profileActivate); await loadProfiles(); await renderProfileManager(); toast('Profile selected','success'); } catch(e){ toast(getErrorMessage(e),'error'); } }; });
+    el.querySelectorAll('[data-profile-edit]').forEach(function(button){ button.onclick = async function(){
+      const id = button.dataset.profileEdit, profile = result.profiles[id];
+      const name = prompt('Profile name', profile.name); if(name === null) return;
+      const version = prompt('Minecraft version', profile.version); if(version === null) return;
+      const ram = prompt('Maximum RAM in GB', String(profile.ramGb || 4)); if(ram === null) return;
+      const jvm = prompt('Extra JVM arguments', profile.extraJvmFlags || ''); if(jvm === null) return;
+      const gameArgs = prompt('Extra game arguments (arguments only; no shell command)', profile.extraGameArgs || ''); if(gameArgs === null) return;
+      try { await window.vortex.profiles.update(id,{name,version,ramGb:Number(ram),extraJvmFlags:jvm,extraGameArgs:gameArgs}); await loadProfiles(); await renderProfileManager(); toast('Profile updated','success'); }
+      catch(e){ toast(getErrorMessage(e),'error'); }
+    }; });
+    el.querySelectorAll('[data-profile-export]').forEach(function(button){ button.onclick = function(){
+      const id = button.dataset.profileExport;
+      const blob = new Blob([JSON.stringify({format:'vortex-profile',schemaVersion:1,profile:result.profiles[id]},null,2)],{type:'application/json'});
+      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = id + '.vortex-profile.json'; link.click(); URL.revokeObjectURL(link.href);
+    }; });
+    el.querySelectorAll('[data-profile-delete]').forEach(function(button){ button.onclick = async function(){ if(!confirm('Delete this launcher profile? Its game files are kept on disk.')) return; try { await window.vortex.profiles.delete(button.dataset.profileDelete); await loadProfiles(); await renderProfileManager(); } catch(e){ toast(getErrorMessage(e),'error'); } }; });
+  } catch(error){ el.textContent = 'Could not load profiles: ' + getErrorMessage(error); }
+}
+
+async function createProfile(){
+  const name = $('profileNewName').value.trim();
+  try {
+    await window.vortex.profiles.create({name,version:$('profileNewVersion').value.trim(),ramGb:Number($('profileNewRam').value)||4,extraJvmFlags:$('profileNewJvm').value,extraGameArgs:$('profileNewGameArgs').value});
+    $('profileNewName').value = ''; $('profileNewJvm').value = ''; $('profileNewGameArgs').value = '';
+    await renderProfileManager(); await loadProfiles(); toast('Profile created','success');
+  } catch(error){ toast(getErrorMessage(error),'error'); }
+}
+
+async function importProfileFile(file){
+  if(!file) return;
+  try { const data = JSON.parse(await file.text()); await window.vortex.profiles.import(data); await renderProfileManager(); await loadProfiles(); toast('Profile imported','success'); }
+  catch(error){ toast('Profile import failed: ' + getErrorMessage(error),'error'); }
+}
+
+async function renderDiagnosticFiles(){
+  const list = $('diagnosticFiles');
+  if(!list || !window.vortex?.system?.listDiagnosticFiles) return;
+  list.textContent = 'Loading files…';
+  try {
+    const files = await window.vortex.system.listDiagnosticFiles();
+    list.innerHTML = '';
+    if(!files.length){ list.textContent = 'No config or crash report files found yet.'; return; }
+    files.forEach(function(file){
+      const button = document.createElement('button'); button.className = 'btn-secondary'; button.style.cssText = 'text-align:left;font:11px monospace;padding:8px 10px;overflow:hidden;text-overflow:ellipsis';
+      button.textContent = file.path + ' · ' + Math.max(1,Math.round(file.size/1024)) + ' KB';
+      button.onclick = async function(){ try { $('diagnosticPreview').textContent = await window.vortex.system.readDiagnosticFile(file.path); } catch(error){ $('diagnosticPreview').textContent = getErrorMessage(error); } };
+      list.appendChild(button);
+    });
+  } catch(error){ list.textContent = 'Could not list files: ' + getErrorMessage(error); }
+}
+
+async function copyRedactedDebugLog(){
+  const source = $('debugLog')?.innerText || '';
+  const safe = source.replace(/(access[_-]?token|refresh[_-]?token|client[_-]?token|authorization|XBL3\.0)(\s*[:=]\s*|\s+)([^\s,;]+)/gi,'$1$2<redacted>').replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'<IP address>').replace(/\b(?:[a-f0-9]{1,4}:){2,7}[a-f0-9]{0,4}\b/gi,'<IP address>');
+  try { await navigator.clipboard.writeText(safe); toast('Redacted logs copied','success'); }
+  catch(error){ toast('Could not copy logs: ' + getErrorMessage(error),'error'); }
+}
+
+async function loadSettings(){
+  if(!window.vortex || !window.vortex.settings) return;
+  try {
+    const s = await window.vortex.settings.get();
+    if(!s) return;
+    ['javaPath','jvmArgs','minRam','maxRam','resolution'].forEach(function(key){
+      const el = $('setting' + key.charAt(0).toUpperCase() + key.slice(1));
+      if(el && s[key] !== undefined) el.value = s[key];
+    });
+    if($('settingDiscordRpc')) $('settingDiscordRpc').checked = s.discordRpc !== false;
+    if($('settingGpuMode')) $('settingGpuMode').value = s.gpuMode || 'default';
+    if($('settingProcessPriority')) $('settingProcessPriority').value = s.processPriority || 'normal';
+  } catch(e){ log('loadSettings: ' + getErrorMessage(e)); }
+}
+
+async function saveSettings(){
+  if(!window.vortex || !window.vortex.settings) return;
+  const get = function(id){ const el = $(id); return el ? el.value : undefined; };
+  const updates = {
+    javaPath: get('settingJavaPath'),
+    jvmArgs: get('settingJvmArgs'),
+    minRam: parseInt(get('settingMinRam')) || 2,
+    maxRam: parseInt(get('settingMaxRam')) || 4,
+    resolution: get('settingResolution'),
+    gpuMode: get('settingGpuMode') || 'default',
+    processPriority: get('settingProcessPriority') || 'normal',
+    discordRpc: !!$('settingDiscordRpc')?.checked
+  };
+  try { await window.vortex.settings.set(updates); toast('Settings saved!', 'success'); } catch(e){ toast('Save failed: ' + getErrorMessage(e), 'error'); }
+}
+
+async function loadSubmods(){
+  const el = $('submodsList');
+  if(!el) return;
+  if(!window.vortex || !window.vortex.submods){ el.innerHTML = '<p style="font-size:12px;color:#64748b">Backend unavailable.</p>'; return; }
+  try {
+    const list = (await window.vortex.submods.list()) || [];
+    el.innerHTML = '';
+    if(list.length === 0){ el.innerHTML = '<p style="font-size:12px;color:#64748b">No submods detected.</p>'; return; }
+    list.forEach(function(m){
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;margin-bottom:6px;' + (m.enabled ? 'background:#0b0d12;border:1px solid rgba(59,130,246,0.3)' : 'background:rgba(11,13,18,0.6);border:1px solid #252e3f;opacity:0.6');
+      const info = document.createElement('div');
+      const title = document.createElement('div'); title.style.cssText = 'font-size:12px;font-weight:700;color:#fff'; title.textContent = m.name;
+      const desc = document.createElement('div'); desc.style.cssText = 'font-size:10px;color:#64748b'; desc.textContent = m.desc || '';
+      info.append(title, desc);
+      const button = document.createElement('button');
+      button.className = 'btn-secondary'; button.style.cssText = 'font-size:12px;padding:4px 12px';
+      button.textContent = m.enabled ? 'ON' : 'OFF';
+      button.dataset.submod = m.id; button.dataset.enabled = String(m.enabled);
+      button.onclick = async function(){
+        try {
+          const next = { submods: {} };
+          list.forEach(function(item){ next.submods[item.id] = { enabled: item.id === m.id ? !item.enabled : item.enabled, settings: item.values || {} }; });
+          await window.vortex.submods.save(next);
+          await loadSubmods();
+        } catch(error){ toast('Could not save submods: ' + getErrorMessage(error), 'error'); }
+      };
+      div.append(info, button);
+      el.appendChild(div);
+    });
+  } catch(e){ el.innerHTML = '<p style="font-size:12px;color:#f87171">Error: ' + getErrorMessage(e) + '</p>'; }
+}
+
+// ═════════════════════════════════════════════════════
+// LAUNCH
+// ═════════════════════════════════════════════════════
+async function launchGame(serverAddress){
+  if(!S.activeAccount){ toast('Please sign in first', 'error'); return; }
+  if(!window.vortex || !window.vortex.launch){ toast('Backend unavailable', 'error'); return; }
+  const btn = $('launchBtn'), bar = $('launchBar'), status = $('launchStatus'), pct = $('launchPct');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Launching...';
+  btn.style.opacity = '0.6';
+  bar.style.width = '10%'; pct.textContent = '10%';
+  status.textContent = 'Verifying mods...';
+  const unlisten = [];
+  try {
+    if(window.vortex.launch.onStatus){
+      unlisten.push(await window.vortex.launch.onStatus(function(msg){ status.textContent = msg; }));
+    }
+    if(window.vortex.launch.onProgress){
+      unlisten.push(await window.vortex.launch.onProgress(function(progress){
+        if(!progress || !Number(progress.total)) return;
+        const percent = Math.max(10, Math.min(90, Math.round(10 + 80 * progress.task / progress.total)));
+        bar.style.width = percent + '%'; pct.textContent = percent + '%';
+        status.textContent = 'Downloading ' + (progress.type || 'game files') + ' (' + progress.task + '/' + progress.total + ')';
+      }));
+    }
+    if(window.vortex.mods?.onProgress){
+      unlisten.push(await window.vortex.mods.onProgress(function(progress){
+        if(!progress) return;
+        status.textContent = (progress.status === 'downloading' ? 'Installing ' : 'Mod ') + progress.slug + (progress.message ? ' · ' + progress.message : '');
+      }));
+    }
+    await window.vortex.launch.game(serverAddress || null);
+    bar.style.width = '100%'; pct.textContent = '100%'; status.textContent = 'Launched!';
+    toast('Minecraft is starting...', 'success');
+    S.stats.launches++;
+  } catch(err){
+    status.textContent = 'Failed: ' + getErrorMessage(err);
+    toast('Launch failed: ' + getErrorMessage(err), 'error');
+  } finally {
+    unlisten.forEach(function(stop){ if(typeof stop === 'function') stop(); });
+    btn.disabled = false;
+    btn.innerHTML = '⚡ LAUNCH VORTEX CLIENT';
+    btn.style.opacity = '1';
+  }
+}
+
+// ═════════════════════════════════════════════════════
+// WIRE UP & BOOT
+// ═════════════════════════════════════════════════════
+function wireAll(){
+  log('Wiring events...');
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.onclick = function(){ switchTab(n.dataset.tab); }; });
+  document.querySelectorAll('.settings-tab').forEach(function(t){ t.onclick = function(){ switchSettingsTab(t.dataset.stab); }; });
+
+  if($('loginBtn')) $('loginBtn').onclick = startLogin;
+  if($('retryLoginBtn')) $('retryLoginBtn').onclick = startLogin;
+  if($('logoutBtn')) $('logoutBtn').onclick = async function(){
+    if(S.activeAccount && window.vortex) await window.vortex.auth.logout(S.activeAccount.uuid);
+    S.activeAccount = null; S.accounts = [];
+    renderAccounts();
+    showAuthState('idle');
+    if($('userName')) $('userName').textContent = 'Not logged in';
+    if($('userAvatar')) $('userAvatar').textContent = '?';
+    if($('userStatus')) $('userStatus').textContent = 'Click Login';
+    if($('diagAccount')) { $('diagAccount').textContent = 'Not signed in'; $('diagAccount').style.color = '#64748b'; }
+    renderCosmetics();
+    if($('launchBtn')){ $('launchBtn').disabled = true; $('launchBtn').style.opacity = '0.4'; }
+    toast('Signed out');
+  };
+  if($('copyCodeBtn')) $('copyCodeBtn').onclick = function(){
+    const code = $('deviceCode').textContent.trim();
+    if(code && code !== '— — —') navigator.clipboard.writeText(code).then(function(){ toast('Code copied!', 'success'); });
+  };
+  // Do not pass the click event as launchGame's optional server address.
+  if($('launchBtn')) $('launchBtn').onclick = function(){ launchGame(); };
+  if($('profileCreateBtn')) $('profileCreateBtn').onclick = createProfile;
+  if($('profileReleaseChoice')) $('profileReleaseChoice').onchange = function(e){ if(e.target.value) $('profileNewVersion').value = e.target.value; };
+  if($('profileSort')) $('profileSort').onchange = renderProfileManager;
+  if($('profileImportFile')) $('profileImportFile').onchange = function(e){ importProfileFile(e.target.files && e.target.files[0]); e.target.value = ''; };
+  if($('refreshFilesBtn')) $('refreshFilesBtn').onclick = renderDiagnosticFiles;
+  if($('copyRedactedLogsBtn')) $('copyRedactedLogsBtn').onclick = copyRedactedDebugLog;
+  const applyTheme = function(theme){
+    const allowed = ['blue','violet','emerald','rose','amber'];
+    const chosen = allowed.includes(theme) ? theme : 'blue';
+    document.body.dataset.vortexTheme = chosen;
+    try { localStorage.setItem('vortex.theme', chosen); } catch(e) {}
+    document.querySelectorAll('.theme-swatch').forEach(function(swatch){ swatch.style.outline = swatch.dataset.theme === chosen ? '2px solid white' : 'none'; });
+  };
+  try { applyTheme(localStorage.getItem('vortex.theme') || 'blue'); } catch(e) { applyTheme('blue'); }
+  if($('themeBtn')) $('themeBtn').onclick = function(){ const picker = $('themePicker'); const opening = picker.classList.contains('hidden'); show(picker, opening); $('themeBtn').setAttribute('aria-expanded', String(opening)); };
+  document.querySelectorAll('.theme-swatch').forEach(function(swatch){ swatch.onclick = function(){ applyTheme(swatch.dataset.theme); show($('themePicker'), false); $('themeBtn').setAttribute('aria-expanded', 'false'); }; });
+  document.addEventListener('click', function(e){ if(!$('themePicker')?.contains(e.target) && !$('themeBtn')?.contains(e.target)){ show($('themePicker'), false); $('themeBtn')?.setAttribute('aria-expanded', 'false'); } });
+  if($('addServerBtn')) $('addServerBtn').onclick = addServer;
+  if($('newServerAddress')) $('newServerAddress').onkeydown = function(e){ if(e.key === 'Enter') addServer(); };
+  if($('newServerName')) $('newServerName').onkeydown = function(e){ if(e.key === 'Enter') addServer(); };
+  if(window.vortex?.launch?.onExit){
+    window.vortex.launch.onExit(function(result){
+      const status = $('launchStatus');
+      if(status) status.textContent = result.code === 0 ? 'Minecraft closed normally' : result.signal ? 'Minecraft stopped by ' + result.signal : result.code === null ? 'Minecraft stopped; exit code unavailable. Check Files & Logs.' : 'Minecraft exited with code ' + result.code;
+    });
+  }
+  if($('addAccountBtn')) $('addAccountBtn').onclick = function(){ switchTab('home'); startLogin(); };
+  if($('installAllModsBtn')) $('installAllModsBtn').onclick = async function(){
+    const button = $('installAllModsBtn');
+    const original = button.textContent;
+    const stop = window.vortex.mods.onProgress ? await window.vortex.mods.onProgress(function(progress){
+      if(button) button.textContent = progress.slug + ' · ' + progress.status;
+    }) : null;
+    button.disabled = true;
+    try { await window.vortex.mods.installAll(); S.mods = await window.vortex.mods.list(); renderMods(); toast('Mod check finished', 'success'); }
+    catch(err){ toast('Failed: ' + getErrorMessage(err), 'error'); }
+    finally { if(typeof stop === 'function') stop(); button.disabled = false; button.textContent = original; }
+  };
+  if($('modSearch')) $('modSearch').oninput = function(e){ S.modSearch = e.target.value; renderMods(); };
+  if($('devtoolsBtn')) $('devtoolsBtn').onclick = function(){ if(window.vortex?.window?.toggleDevtools) window.vortex.window.toggleDevtools(); };
+  if($('debugToggle')) $('debugToggle').onclick = function(){ show($('debugConsole'), $('debugConsole').classList.contains('hidden')); };
+  if($('closeDebugBtn')) $('closeDebugBtn').onclick = function(){ show($('debugConsole'), false); };
+  if($('clearDebugBtn')) $('clearDebugBtn').onclick = function(){ $('debugLog').innerHTML = ''; };
+  if($('saveSettingsBtn')) $('saveSettingsBtn').onclick = saveSettings;
+  if($('openDataFolderBtn')) $('openDataFolderBtn').onclick = function(){ window.vortex?.system?.openDataFolder(); };
+  if($('activeProfileSelect')) $('activeProfileSelect').onchange = async function(e){
+    try {
+      const result = await window.vortex.profiles.setActive(e.target.value);
+      S.activeProfile = result.profiles[result.activeId] || null;
+      S.mods = [];
+      if($('launchStatus')) $('launchStatus').textContent = 'Profile: ' + (S.activeProfile?.name || 'selected');
+      if(S.currentTab === 'mods') renderMods();
+      toast('Profile changed to ' + (S.activeProfile?.name || e.target.value), 'success');
+    } catch(err){ toast('Could not change profile: ' + getErrorMessage(err), 'error'); }
+  };
+  if($('openScreenshotsFolderBtn')) $('openScreenshotsFolderBtn').onclick = function(){
+    if(window.vortex?.system?.openScreenshots) window.vortex.system.openScreenshots();
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'F12'){ e.preventDefault(); if(window.vortex?.window?.toggleDevtools) window.vortex.window.toggleDevtools(); }
+  });
+  log('All events wired', 'success');
+}
+
+async function boot(){
+  log('=== Vortex Client Booting ===', 'success');
+
+  // Particles
+  const container = $('bgParticles');
+  if(container) {
+    for(let i = 0; i < 30; i++){
+      const p = document.createElement('div'); p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (10 + Math.random() * 20) + 's';
+      p.style.animationDelay = Math.random() * 10 + 's';
+      container.appendChild(p);
+    }
+  }
+
+  // FPS Counter
+  let frameCount = 0, lastFpsTime = performance.now();
+  function tickFps(){
+    frameCount++;
+    const now = performance.now();
+    if(now - lastFpsTime >= 1000){
+      if($('fpsCounter')) $('fpsCounter').textContent = 'UI FPS: ' + Math.round((frameCount * 1000) / (now - lastFpsTime));
+      frameCount = 0; lastFpsTime = now;
+    }
+    requestAnimationFrame(tickFps);
+  }
+  tickFps();
+
+  // Backend health check
+  if(window.vortex && window.vortex._diagnose){
+    let ready = false;
+    for(let i = 0; i < 50; i++){
+      try {
+        const diag = await window.vortex._diagnose();
+        if(diag['auth:state'] && diag['auth:state'].ok){
+          ready = true;
+          if($('diagAuth')){ $('diagAuth').textContent = '✓ Ready'; $('diagAuth').style.color = '#34d399'; }
+          if($('backendStatus')){ $('backendStatus').textContent = 'Backend: ✓ Ready'; $('backendStatus').style.color = '#34d399'; }
+          break;
+        }
+      } catch(e) {}
+      await new Promise(r => setTimeout(r, 300));
+    }
+    if(!ready){
+      if($('diagAuth')){ $('diagAuth').textContent = '✗ Offline'; $('diagAuth').style.color = '#f87171'; }
+      if($('backendStatus')){ $('backendStatus').textContent = 'Backend: ✗ Missing'; $('backendStatus').style.color = '#f87171'; }
+      log('WARNING: Backend never responded', 'error');
+    }
+  }
+
+  wireAll();
+  restoreServers();
+  await loadProfiles();
+  await loadRecentVersions();
+  renderQuickServers();
+  renderServers();
+
+  setTimeout(refreshAccounts, 300);
+
+  await new Promise(r => setTimeout(r, 300));
+  show($('loadingOverlay'), false);
+  show($('app'), true);
+  log('App ready', 'success');
+}
+
+if(window.vortex){ boot(); }
+else {
+  document.addEventListener('vortex:ready', boot, { once: true });
+  setTimeout(function(){ if($('app') && $('app').classList.contains('hidden')) boot(); }, 2000);
+}
+
+})();
+</script>
+</body>
+</html>
