@@ -1,2 +1,6 @@
 # Vortex-Client
 A custom Minecraft Client with preformance enchancing mods.
+
+Vortex Client is a lightweight, open-source Minecraft launcher built specifically for Arch Linux using a modern Tauri (Rust) and Bun (Node.js) architecture. Designed to eliminate the hassle of manually configuring mods, it delivers a buttery-smooth, highly optimized experience out-of-the-box. The launcher automatically installs Fabric Loader and pulls top-tier performance mods (like Sodium, Lithium, and Krypton) from Modrinth. It also utilizes unique launcher-side submods to tweak JVM arguments and modify your game's settings (like disabling view bobbing) before the game even boots.
+
+Beyond performance, Vortex Client offers a premium, fully custom 9-tab UI featuring advanced settings for RAM allocation, custom Java paths, and live backend diagnostics. It features a secure, Lunar-style Microsoft authentication system that encrypts and saves your session, allowing you to swap between multiple accounts with one click. To round out the competitive experience, the launcher includes built-in HUD mods (keystrokes, FPS, armor status), a persistent friends list with a chat interface, and Discord Rich Presence that dynamically displays the server you are playing on.
